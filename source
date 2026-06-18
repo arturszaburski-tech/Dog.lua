@@ -1,0 +1,45 @@
+-- IDEALNY HYBRYDOWY SILNIK PSA DO WRZUCENIA NA INTERNET
+local MOJE_IDLE_ID = "124682757478598"
+local MOJE_WALK_ID = "84792004932424"
+local MOJE_RUN_ID  = "127131085046464"
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RunService = game:GetService("RunService")
+
+-- Fizyczne wymuszenie leżenia na brzuchu (Bypass)
+local LowerTorso = Character:WaitForChild("LowerTorso")
+local RootJoint = LowerTorso:WaitForChild("Root")
+local origRootC0 = RootJoint.C0
+
+RunService.RenderStepped:Connect(function()
+    if Character and Character.Parent and Humanoid.Health > 0 then
+        RootJoint.C0 = origRootC0 * CFrame.new(0, -1, 0) * CFrame.Angles(math.rad(-90), 0, math.rad(180))
+    end
+end)
+
+-- Wstrzykiwanie Twoich ID w pętli tła
+task.spawn(function()
+    while task.wait(0.5) do
+        local Animate = Character:FindFirstChild("Animate")
+        if Animate then
+            pcall(function()
+                if Animate:FindFirstChild("idle") then
+                    Animate.idle.Animation1.AnimationId = "rbxassetid://" .. MOJE_IDLE_ID
+                    Animate.idle.Animation2.AnimationId = "rbxassetid://" .. MOJE_IDLE_ID
+                end
+                if Animate:FindFirstChild("walk") then
+                    Animate.walk.WalkAnim.AnimationId = "rbxassetid://" .. MOJE_WALK_ID
+                end
+                if Animate:FindFirstChild("run") then
+                    Animate.run.RunAnim.AnimationId = "rbxassetid://" .. MOJE_RUN_ID
+                end
+            end)
+        end
+    end
+end)
+
+for _, track in ipairs(Humanoid:GetPlayingAnimationTracks()) do track:Stop(0) end
+print("Twój własny piesek z GitHuba działa!")
